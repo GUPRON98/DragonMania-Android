@@ -536,19 +536,12 @@ public class MainActivity extends Activity {
             float screenH = getHeight();
             if (screenW <= 0 || screenH <= 0) return true;
 
-            // Dynamically scale 100% full screen touch to 800x480 landscape game coordinates
-            float scaleX = screenW / 800f;
-            float scaleY = screenH / 480f;
+            // Dynamically scale 100% full screen touch to 480x800 portrait game coordinates
+            int px = (int) (tx * 480f / screenW);
+            int py = (int) (ty * 800f / screenH);
 
-            int gx = (int) (tx / scaleX);
-            int gy = (int) (ty / scaleY);
-
-            gx = Math.max(0, Math.min(800, gx));
-            gy = Math.max(0, Math.min(480, gy));
-
-            // Samsung TS Lanskap coordinate transform:
-            int px = 480 - gy;
-            int py = gx;
+            px = Math.max(0, Math.min(480, px));
+            py = Math.max(0, Math.min(800, py));
 
             switch (action) {
                 case MotionEvent.ACTION_DOWN:

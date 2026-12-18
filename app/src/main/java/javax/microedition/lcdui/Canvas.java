@@ -29,13 +29,11 @@ public abstract class Canvas extends Displayable {
 
     public static volatile Canvas currentInstance;
 
-    // Samsung TS Lanskap uses a 480x800 internal portrait buffer
-    // that is rendered rotated 270 degrees to produce 800x480 true landscape
+    // 480x800 portrait buffer rendered directly without rotation
     private Image backBufferImage;
     private Graphics bufferGraphics;
     private Bitmap frontBitmap;
     private android.graphics.Canvas frontCanvas;
-    private Matrix rotateMatrix;
 
     public static volatile Bitmap displayBitmap;
     public static volatile boolean frameReady = false;
@@ -48,13 +46,9 @@ public abstract class Canvas extends Displayable {
             backBufferImage = Image.createImage(480, 800);
             bufferGraphics = backBufferImage.getGraphics();
 
-            // 800 wide x 480 tall landscape display buffer
-            frontBitmap = Bitmap.createBitmap(800, 480, Bitmap.Config.ARGB_8888);
+            // 480 wide x 800 tall portrait display buffer
+            frontBitmap = Bitmap.createBitmap(480, 800, Bitmap.Config.ARGB_8888);
             frontCanvas = new android.graphics.Canvas(frontBitmap);
-
-            rotateMatrix = new Matrix();
-            rotateMatrix.postRotate(270);
-            rotateMatrix.postTranslate(0, 480);
 
             displayBitmap = frontBitmap;
         } catch (Throwable ignored) {}
@@ -93,7 +87,7 @@ public abstract class Canvas extends Displayable {
                 if (backBufferImage != null && frontCanvas != null) {
                     Bitmap bmp = backBufferImage.getBitmap();
                     if (bmp != null) {
-                        frontCanvas.drawBitmap(bmp, rotateMatrix, null);
+                        frontCanvas.drawBitmap(bmp, 0, 0, null);
                         displayBitmap = frontBitmap;
                         frameReady = true;
                     }
